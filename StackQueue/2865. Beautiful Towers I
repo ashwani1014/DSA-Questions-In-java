@@ -1,1 +1,64 @@
 
+class Solution {
+    public long maximumSumOfHeights(int[] heights) {
+
+        int n = heights.length;
+
+        long[] left = new long[n];
+        long[] right = new long[n];
+
+        Stack<Integer> stack = new Stack<>();
+
+        // Calculate maximum sum on the left side
+        for (int i = 0; i < n; i++) {
+
+            while (!stack.isEmpty() &&
+                   heights[stack.peek()] > heights[i]) {
+                stack.pop();
+            }
+
+            if (stack.isEmpty()) {
+                left[i] = (long) heights[i] * (i + 1);
+            } else {
+                int j = stack.peek();
+
+                left[i] = left[j] +
+                          (long) heights[i] * (i - j);
+            }
+
+            stack.push(i);
+        }
+
+        stack.clear();
+
+        // Calculate maximum sum on the right side
+        for (int i = n - 1; i >= 0; i--) {
+
+            while (!stack.isEmpty() &&
+                   heights[stack.peek()] > heights[i]) {
+                stack.pop();
+            }
+
+            if (stack.isEmpty()) {
+                right[i] = (long) heights[i] * (n - i);
+            } else {
+                int j = stack.peek();
+
+                right[i] = right[j] +
+                           (long) heights[i] * (j - i);
+            }
+
+            stack.push(i);
+        }
+
+        // Find maximum sum by considering each index as peak
+        long ans = 0;
+
+        for (int i = 0; i < n; i++) {
+            long total = left[i] + right[i] - heights[i];
+            ans = Math.max(ans, total);
+        }
+
+        return ans;
+    }
+}
