@@ -5,37 +5,31 @@ class Solution {
         int n = hours.length;
         int[] prefix = new int[n + 1];
 
-        // Calculate prefix sum
         for (int i = 0; i < n; i++) {
             prefix[i + 1] = prefix[i] + (hours[i] > 8 ? 1 : -1);
         }
 
-        int maxLength = 0;
+        int[] stack = new int[n + 1];
+        int top = -1;
 
-        // Find longest interval with positive sum
+        // Build decreasing monotonic stack
         for (int i = 0; i <= n; i++) {
-
-            if (prefix[i] > 0) {
-                maxLength = i;
-            }
-            else {
-                int left = 0;
-                int right = i - 1;
-
-                while (left <= right) {
-                    int mid = left + (right - left) / 2;
-
-                    if (prefix[mid] < prefix[i]) {
-                        maxLength = Math.max(maxLength, i - mid);
-                        right = mid - 1;
-                    }
-                    else {
-                        left = mid + 1;
-                    }
-                }
+            if (top == -1 || prefix[i] < prefix[stack[top]]) {
+                stack[++top] = i;
             }
         }
 
-        return maxLength;
+        int ans = 0;
+
+        // Traverse from right to left
+        for (int i = n; i >= 0; i--) {
+
+            while (top >= 0 && prefix[i] > prefix[stack[top]]) {
+                ans = Math.max(ans, i - stack[top]);
+                top--;
+            }
+        }
+
+        return ans;
     }
 }
