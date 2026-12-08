@@ -1,0 +1,32 @@
+
+class Solution {
+    public int totalSteps(int[] nums) {
+
+        int n = nums.length;
+        int[] stack = new int[n];
+        int top = -1;
+
+        int ans = 0;
+
+        for (int num : nums) {
+
+            int steps = 0;
+
+            while (top >= 0 && stack[top] <= num) {
+                steps = Math.max(steps, stack[top]);
+                top--;
+            }
+
+            if (top >= 0) {
+                steps++;
+            } else {
+                steps = 0;
+            }
+
+            stack[++top] = steps;
+            ans = Math.max(ans, steps);
+        }
+
+        return ans;
+    }
+}
