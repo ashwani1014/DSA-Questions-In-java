@@ -1,1 +1,51 @@
 
+class Solution {
+    public int[] minDifference(int[] nums, int[][] queries) {
+
+        int n = nums.length;
+
+        // Prefix frequency array
+        int[][] prefix = new int[n + 1][101];
+
+        for (int i = 0; i < n; i++) {
+
+            // Copy previous frequencies
+            for (int j = 1; j <= 100; j++) {
+                prefix[i + 1][j] = prefix[i][j];
+            }
+
+            // Update current number frequency
+            prefix[i + 1][nums[i]]++;
+        }
+
+        int[] ans = new int[queries.length];
+
+        for (int q = 0; q < queries.length; q++) {
+
+            int l = queries[q][0];
+            int r = queries[q][1];
+
+            int prev = -1;
+            int minDiff = Integer.MAX_VALUE;
+
+            // Check values present in the range
+            for (int val = 1; val <= 100; val++) {
+
+                int freq = prefix[r + 1][val] - prefix[l][val];
+
+                if (freq > 0) {
+
+                    if (prev != -1) {
+                        minDiff = Math.min(minDiff, val - prev);
+                    }
+
+                    prev = val;
+                }
+            }
+
+            ans[q] = (minDiff == Integer.MAX_VALUE) ? -1 : minDiff;
+        }
+
+        return ans;
+    }
+}
